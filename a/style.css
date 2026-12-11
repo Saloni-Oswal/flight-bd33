@@ -180,3 +180,17 @@ button{font:inherit}
  #music .ml{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
  #music .mi{font-size:15px}
 }
+
+/* round 4: calmer type scale everywhere */
+section h1[style*="font-size: 72px"]{font-size:60px !important}
+#arrival h1.big{font-size:56px !important;line-height:1.08 !important}
+h2[style*="font-size: 44px"],.h2,#seal-h{font-size:38px !important}
+@media (max-width:760px){
+ section h1[style*="font-size: 72px"]{font-size:38px !important;margin-top:26px !important}
+ #arrival h1.big{font-size:34px !important;margin-top:12px !important;line-height:1.12 !important}
+ #arrival section p[style*="font-size: 18px"]{font-size:16px !important;margin-top:14px !important}
+ h2[style*="font-size: 44px"],.h2,#seal-h,#sealed h2{font-size:28px !important;line-height:1.15 !important}
+ #arrival .h2{font-size:26px !important;margin:6px 0 12px !important}
+ .tk-where{font-size:20px}
+ .wish p[style*="font-size: 30px"]{font-size:24px !important}
+}
