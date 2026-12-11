@@ -121,5 +121,23 @@ button{font:inherit}
  .cake{width:280px}.crow{gap:5px}.candle{width:10px}.flame{width:8px;height:14px}.stick{width:5px;height:30px}
  .crow.r0{top:5px}.crow.r1{top:21px}.crow.r2{top:38px}
  .wish{padding:28px 22px}
+ /* round 2: whole-page spacing on phones */
+ [style*="max-width: 1120px"][style*="padding: 0 32px"]{padding:0 18px !important}
+ [style*="padding: 56px 64px"]{padding:30px 18px !important}
+ [style*="padding: 40px 44px"]{padding:26px 20px !important}
+ [style*="columns: 2 380px"]{margin-top:-14px !important}
+ [style*="columns: 2 380px"]>p[style*="display: flex"]{gap:10px !important;padding:9px 0 !important}
+ [style*="columns: 2 380px"]>p>span:first-child{width:22px !important;font-size:19px !important}
+ [style*="columns: 2 380px"]>p>span:last-child{font-size:15px !important;line-height:1.45 !important}
+ [style*="columns: 2 380px"]>p[style*="text-transform: uppercase"]{margin-top:20px !important}
+ [style*="padding: 56px 0"]>[style*="background: #14213D"]{margin:0 -18px}
+ h2[style*="font-size: 44px"]{font-size:34px !important;margin-bottom:20px !important}
+ .fgrid{display:grid !important;grid-template-columns:1fr 1fr !important;grid-template-rows:none !important;grid-auto-rows:210px;gap:8px !important}
+ .ftile{grid-column:auto !important;grid-row:auto !important;height:auto}
+ .ftile figcaption{padding:7px 9px !important;font-size:9.5px !important;letter-spacing:.12em !important;line-height:1.35}
+ .wish{margin-top:30px;padding:24px 20px}
+ .wish textarea{margin-top:14px}
+ footer{padding:22px 18px 76px !important;font-size:11px !important;letter-spacing:.16em !important;line-height:1.7}
+ #music{right:12px;bottom:12px;padding:8px 12px;font-size:10px;letter-spacing:.14em}
 }
 @media (prefers-reduced-motion:reduce){.flame{animation:none}.tile img{transition:none}html{scroll-behavior:auto}}

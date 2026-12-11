@@ -204,6 +204,7 @@ document.addEventListener('click', function(e){ if (e.target.closest && e.target
 
 function openArrival(){
   if (!opened) { playSong();
+    var ft = document.querySelector('footer'); if (ft) ft.textContent = 'Happy birthday, Yash · From Pune to New York · All my love, Saloni';
     $('#arrival').innerHTML = unscramble();
     opened = true;
     initCandles();
@@ -271,7 +272,7 @@ function initCandles(){
     }).catch(function(err){ hint.textContent = (err && err.name === 'NotAllowedError') ? 'The microphone is switched off for this page. Tap the button below instead, or allow the microphone in your browser settings and reload.' : 'No microphone? No problem. Tap the button below.'; });
   });
   function finish(){
-    done = true; if (micStop) micStop(); if (!songOn) setTimeout(playSong, 900); $('#micblow').disabled = true; $('#tapblow').style.display = 'none';
+    done = true; if (micStop) micStop(); if (!songOn) setTimeout(playSong, 900); $('#micblow').disabled = true; $('#micblow').style.display = 'none'; $('#tapblow').style.display = 'none';
     $('#michint').textContent = 'Close your eyes. Make a wish.';
     confetti();
     setTimeout(function(){ var w = $('#wish'); w.classList.add('show'); }, 1200);
