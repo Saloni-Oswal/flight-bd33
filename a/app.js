@@ -265,6 +265,7 @@ function initCandles(){
   $('#micblow').addEventListener('click', function(){
     var btn = this, hint = $('#michint');
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { hint.textContent = 'Your browser won’t share the microphone here. Tap the button below instead.'; return; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {}
     navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: false, autoGainControl: false}}).then(function(stream){
       var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
       var src = ac.createMediaStreamSource(stream), an = ac.createAnalyser();
@@ -280,7 +281,14 @@ function initCandles(){
         if (streak > 3 && streak % 3 === 0) blowSome(rms > 0.25 ? 3 : 1);
         if (left) raf = requestAnimationFrame(loop);
       })();
-      micStop = function(){ cancelAnimationFrame(raf); stream.getTracks().forEach(function(t){ t.stop(); }); ac.close(); };
+      micStop = function(){
+        cancelAnimationFrame(raf); stream.getTracks().forEach(function(t){ t.stop(); }); ac.close();
+        // iPhone keeps the volume turned down after using the mic; switch back to normal playback
+        setTimeout(function(){
+          try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+          if (actx && actx.state !== 'running') actx.resume();
+        }, 250);
+      };
     }).catch(function(err){ hint.textContent = (err && err.name === 'NotAllowedError') ? 'The microphone is switched off for this page. Tap the button below instead, or allow the microphone in your browser settings and reload.' : 'No microphone? No problem. Tap the button below.'; });
   });
   function finish(){
