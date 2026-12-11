@@ -144,8 +144,50 @@ function setLanded(){
   var b = $('#seal-b'); b.disabled = false; b.textContent = 'Open part two'; b.classList.remove('ghost');
   b.onclick = openArrival;
 }
+/* ---------- Happy Birthday, played on a soft music box (synthesised in the browser) ---------- */
+var actx = null, songNodes = [], songOn = false;
+var N = {F2:87.31,G2:98,C3:130.81,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+var MEL = [['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+  ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
+var BASS = {2:'C3',5:'G2',8:'G2',11:'C3',14:'C3',17:'F2',18:'F2',21:'C3',23:'G2',24:'C3'};
+function bell(f, t, d, vol){
+  var o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
+  o.type = 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2;
+  var g2 = actx.createGain(); g2.gain.value = .25;
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(.5, d * 1.6));
+  o.start(t); o2.start(t); o.stop(t + d * 1.7 + .1); o2.stop(t + d * 1.7 + .1);
+  songNodes.push(o, o2);
+}
+function playSong(){
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  } catch (e) { return; }
+  stopSong();
+  var beat = .5, t = actx.currentTime + .15;
+  MEL.forEach(function(m, i){
+    bell(N[m[0]], t, m[1] * beat, .16);
+    if (BASS[i]) bell(N[BASS[i]], t, Math.max(1, m[1]) * beat * 1.4, .12);
+    t += m[1] * beat;
+  });
+  songOn = true; setMusicBtn();
+  clearTimeout(playSong.t); playSong.t = setTimeout(function(){ songOn = false; setMusicBtn(); }, (t - actx.currentTime) * 1000 + 600);
+}
+function stopSong(){
+  songNodes.forEach(function(o){ try { o.stop(); } catch (e) {} });
+  songNodes = []; songOn = false; setMusicBtn();
+}
+function setMusicBtn(){
+  var b = $('#music'); if (!b) return;
+  b.classList.add('on');
+  b.innerHTML = songOn ? '&#10074;&#10074;&nbsp; Stop the song' : '&#9835;&nbsp; Play the birthday song';
+}
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#music')) { songOn ? stopSong() : playSong(); } });
+
 function openArrival(){
-  if (!opened) {
+  if (!opened) { playSong();
     $('#arrival').innerHTML = unscramble();
     opened = true;
     initCandles();
@@ -168,13 +210,13 @@ var q = new URLSearchParams(location.search).get('preview');
 /* ---------- Candles, confetti, wish ---------- */
 function initCandles(){
   var cake = $('#cake'); if (!cake) return;
-  var html = '';
+  var html = '', rows = [10, 11, 12], n = 0;
   for (var r = 0; r < 3; r++) {
-    html += '<div class="crow">';
-    for (var c = 0; c < 11; c++) html += '<button type="button" class="candle" aria-label="Candle ' + (r * 11 + c + 1) + '"><span class="flame"></span><span class="wick"></span><span class="stick"></span></button>';
+    html += '<div class="crow r' + r + '">';
+    for (var c = 0; c < rows[r]; c++) { n++; html += '<button type="button" class="candle" aria-label="Candle ' + n + '"><span class="flame"></span><span class="wick"></span><span class="stick"></span></button>'; }
     html += '</div>';
   }
-  cake.innerHTML = html + '<div style="height:18px"></div>';
+  cake.innerHTML = html + '<svg class="body" viewBox="0 0 440 300" aria-hidden="true"><ellipse cx="220" cy="288" rx="216" ry="11" fill="#DDD4C4"/><ellipse cx="220" cy="280" rx="200" ry="16" fill="#0F1A31"/><rect x="20" y="168" width="400" height="112" fill="#14213D"/><ellipse cx="220" cy="168" rx="200" ry="22" fill="#1D2D50"/><path d="M20 232 H420" stroke="#C9A66B" stroke-width="1.5"/><path d="M20 240 H420" stroke="#C9A66B" stroke-width=".75"/><text x="220" y="266" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="22" fill="#C9A66B">Happy Birthday, Yash</text><ellipse cx="220" cy="170" rx="170" ry="20" fill="#EFE7D6"/><rect x="50" y="62" width="340" height="108" fill="#FBF7EE"/><path d="M50 62 V170 M390 62 V170" stroke="#E6DFD2"/><path d="M50 150 H390" stroke="#C9A66B" stroke-width="1" stroke-dasharray="2 6"/><ellipse cx="220" cy="62" rx="170" ry="40" fill="#FFFDF8" stroke="#E6DFD2"/><path d="M50 62.0 Q58.5 109.7 67 79.4 Q75.5 108.7 84 86.0 Q92.5 126.9 101 90.6 Q109.5 114.8 118 94.0 Q126.5 130.6 135 96.6 Q143.5 126.5 152 98.7 Q160.5 137.9 169 100.2 Q177.5 126.3 186 101.2 Q194.5 136.7 203 101.8 Q211.5 130.7 220 102.0 Q228.5 140.3 237 101.8 Q245.5 127.1 254 101.2 Q262.5 135.9 271 100.2 Q279.5 128.3 288 98.7 Q296.5 136.1 305 96.6 Q313.5 121.0 322 94.0 Q330.5 127.6 339 90.6 Q347.5 117.3 356 86.0 Q364.5 121.5 373 79.4 Q381.5 106.5 390 62.0 L390 58.0 L380 71.5 L370 76.8 L360 80.7 L350 83.8 L340 86.3 L330 88.5 L320 90.3 L310 91.9 L300 93.3 L290 94.5 L280 95.4 L270 96.2 L260 96.9 L250 97.4 L240 97.7 L230 97.9 L220 98.0 L210 97.9 L200 97.7 L190 97.4 L180 96.9 L170 96.2 L160 95.4 L150 94.5 L140 93.3 L130 91.9 L120 90.3 L110 88.5 L100 86.3 L90 83.8 L80 80.7 L70 76.8 L60 71.5 L50 58.0 Z" fill="#C9A66B" opacity=".92"/><text x="220" y="140" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="34" fill="#A8834A">33</text></svg>';
   var candles = Array.prototype.slice.call(cake.querySelectorAll('.candle'));
   var left = candles.length, done = false, micStop = null;
   var counter = $('#ccount');
@@ -200,12 +242,12 @@ function initCandles(){
       var src = ac.createMediaStreamSource(stream), an = ac.createAnalyser();
       an.fftSize = 1024; src.connect(an);
       var buf = new Float32Array(an.fftSize), streak = 0, raf;
-      btn.disabled = true; hint.textContent = 'Listening… blow gently at the bottom of your phone.';
+      btn.disabled = true; hint.textContent = 'Listening… take a deep breath and blow hard at your phone!'; stopSong();
       (function loop(){
         an.getFloatTimeDomainData(buf);
         var s = 0; for (var i = 0; i < buf.length; i++) s += buf[i] * buf[i];
         var rms = Math.sqrt(s / buf.length);
-        streak = rms > 0.09 ? streak + 1 : 0;
+        streak = rms > 0.07 ? streak + 1 : 0;
         if (streak > 2 && streak % 3 === 0) blowSome(rms > 0.25 ? 3 : 1);
         if (left) raf = requestAnimationFrame(loop);
       })();
@@ -213,7 +255,7 @@ function initCandles(){
     }).catch(function(){ hint.textContent = 'No microphone? No problem. Tap the button below.'; });
   });
   function finish(){
-    done = true; if (micStop) micStop(); $('#micblow').disabled = true; $('#tapblow').style.display = 'none';
+    done = true; if (micStop) micStop(); setTimeout(playSong, 900); $('#micblow').disabled = true; $('#tapblow').style.display = 'none';
     $('#michint').textContent = 'Close your eyes. Make a wish.';
     confetti();
     setTimeout(function(){ var w = $('#wish'); w.classList.add('show'); }, 1200);
