@@ -144,41 +144,61 @@ function setLanded(){
   var b = $('#seal-b'); b.disabled = false; b.textContent = 'Open part two'; b.classList.remove('ghost');
   b.onclick = openArrival;
 }
-/* ---------- Happy Birthday, played on a soft music box (synthesised in the browser) ---------- */
-var actx = null, songNodes = [], songOn = false;
-var N = {F2:87.31,G2:98,C3:130.81,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+/* ---------- Happy Birthday: a bright music-box waltz, synthesised in the browser, looping ---------- */
+var actx = null, songNodes = [], songOn = false, songTimer = null;
+var N = {F2:87.31,G2:98,C3:130.81,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,
+  G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
 var MEL = [['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
   ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
-var BASS = {2:'C3',5:'G2',8:'G2',11:'C3',14:'C3',17:'F2',18:'F2',21:'C3',23:'G2',24:'C3'};
-function bell(f, t, d, vol){
-  var o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
-  o.type = 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2;
-  var g2 = actx.createGain(); g2.gain.value = .25;
-  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(.5, d * 1.6));
-  o.start(t); o2.start(t); o.stop(t + d * 1.7 + .1); o2.stop(t + d * 1.7 + .1);
-  songNodes.push(o, o2);
+// oom-pah-pah: [bass, chord] for each 3-beat bar, starting after the one-beat pickup
+var BARS = [['C3',['E4','G4']],['G2',['B3','D4']],['G2',['B3','D4']],['C3',['E4','G4']],['C3',['E4','G4']],['F2',['A3','C4']],['C3',['E4','G4']],['G2',['B3','D4']],['C3',['E4','G4']]];
+function tone(f, t, d, vol, type){
+  var o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'triangle'; o.frequency.value = f;
+  o.connect(g); g.connect(actx.destination);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(.35, d));
+  o.start(t); o.stop(t + Math.max(.35, d) + .05);
+  o.onended = function(){ var i = songNodes.indexOf(o); if (i >= 0) songNodes.splice(i, 1); };
+  songNodes.push(o);
+}
+function schedulePass(t0){
+  var beat = .38, t = t0;
+  MEL.forEach(function(m){
+    var d = m[1] * beat;
+    tone(N[m[0]], t, d * 1.5, .17, 'triangle');            // melody, music-box bell
+    tone(N[m[0]] * 2, t, d * .9, .045, 'sine');            // sparkle an octave up
+    t += d;
+  });
+  BARS.forEach(function(b, i){
+    var bt = t0 + (1 + i * 3) * beat;
+    tone(N[b[0]], bt, beat * 1.2, .13, 'triangle');        // oom
+    for (var k = 1; k < 3; k++) b[1].forEach(function(n){ tone(N[n], bt + k * beat, beat * .7, .045, 'sine'); }); // pah-pah
+  });
+  return t + beat * 1.5;                                    // end of pass, small breath before the repeat
 }
 function playSong(){
   try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';   // iPhone: play even on silent mode
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
   } catch (e) { return; }
   stopSong();
-  var beat = .5, t = actx.currentTime + .15;
-  MEL.forEach(function(m, i){
-    bell(N[m[0]], t, m[1] * beat, .16);
-    if (BASS[i]) bell(N[BASS[i]], t, Math.max(1, m[1]) * beat * 1.4, .12);
-    t += m[1] * beat;
-  });
   songOn = true; setMusicBtn();
-  clearTimeout(playSong.t); playSong.t = setTimeout(function(){ songOn = false; setMusicBtn(); }, (t - actx.currentTime) * 1000 + 600);
+  (function loop(start){
+    var end = schedulePass(start);
+    songTimer = setTimeout(function(){ if (songOn) loop(end); }, Math.max(0, (end - actx.currentTime - .5) * 1000));
+  })(actx.currentTime + .15);
 }
 function stopSong(){
+  clearTimeout(songTimer);
   songNodes.forEach(function(o){ try { o.stop(); } catch (e) {} });
   songNodes = []; songOn = false; setMusicBtn();
 }
+document.addEventListener('visibilitychange', function(){
+  if (!actx) return;
+  if (document.hidden) actx.suspend(); else if (songOn) actx.resume();
+});
 function setMusicBtn(){
   var b = $('#music'); if (!b) return;
   b.classList.add('on');
@@ -255,7 +275,7 @@ function initCandles(){
     }).catch(function(){ hint.textContent = 'No microphone? No problem. Tap the button below.'; });
   });
   function finish(){
-    done = true; if (micStop) micStop(); setTimeout(playSong, 900); $('#micblow').disabled = true; $('#tapblow').style.display = 'none';
+    done = true; if (micStop) micStop(); if (!songOn) setTimeout(playSong, 900); $('#micblow').disabled = true; $('#tapblow').style.display = 'none';
     $('#michint').textContent = 'Close your eyes. Make a wish.';
     confetti();
     setTimeout(function(){ var w = $('#wish'); w.classList.add('show'); }, 1200);
