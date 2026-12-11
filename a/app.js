@@ -223,12 +223,41 @@ function openArrival(){
   var a = $('#arrival'); a.classList.add('open');
   a.scrollIntoView({behavior: 'smooth'});
 }
-function check(){ if (preview || now() >= UNLOCK) { setLanded(); return true; } return false; }
+/* ---------- Live flight tracker: departs 00:00 IST, lands 00:00 ET ---------- */
+var DEPART = Date.UTC(2026, 11, 12, 18, 30, 0);  // 00:00 IST, 13 Dec
+var LEGS = [[.06,'Climbing out of Pune'],[.2,'Over the Arabian Sea'],[.38,'Over the Middle East'],[.6,'Cruising over Europe'],
+  [.9,'Over the Atlantic Ocean'],[1,'Descending into New York']];
+function dur(ms){
+  var m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); m = m % 60;
+  return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + 'm';
+}
+function drawTrack(){
+  var arc = $('#tk-arc'); if (!arc) return;
+  var t = now(), landed = preview || t >= UNLOCK;
+  var f = landed ? 1 : Math.max(0, Math.min(1, (t - DEPART) / (UNLOCK - DEPART)));
+  var L = arc.getTotalLength(), p = arc.getPointAtLength(L * f);
+  var a = arc.getPointAtLength(Math.max(0, L * f - 2)), b = arc.getPointAtLength(Math.min(L, L * f + 2));
+  var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+  $('#tk-plane').setAttribute('transform', 'translate(' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ') rotate(' + (ang + 90).toFixed(1) + ')');
+  var done = $('#tk-done'); done.style.strokeDasharray = (L * f) + ' ' + L;
+  var where, eta;
+  if (landed) { where = 'Landed at JFK'; eta = 'Welcome to New York · on time'; }
+  else if (t < DEPART) { where = 'Boarding at Pune'; eta = 'Departs in ' + dur(DEPART - t); }
+  else { for (var i = 0; i < LEGS.length; i++) if (f <= LEGS[i][0]) { where = LEGS[i][1]; break; }
+    eta = 'Landing in ' + dur(UNLOCK - t) + ' · ' + Math.floor(f * 100) + '% of the way'; }
+  $('#tk-where').textContent = where; $('#tk-eta').textContent = eta;
+  var cal = $('#cal'); if (cal) cal.style.display = landed ? 'none' : '';
+}
+setInterval(drawTrack, 30000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) drawTrack(); });
+function check(){ if (preview || now() >= UNLOCK) { setLanded(); drawTrack(); return true; } return false; }
+
 var q = new URLSearchParams(location.search).get('preview');
 (q ? sha256hex(q) : Promise.resolve('')).then(function(h){
   preview = !!h && h === window.PREVIEW_HASH;
   return syncClock();
 }).then(function(){
+  drawTrack();
   if (!check()) {
     var t = setInterval(function(){ if (check()) clearInterval(t); }, 15000);
     document.addEventListener('visibilitychange', function(){ if (!document.hidden) syncClock().then(check); });

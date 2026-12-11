@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Saloni Airways//BD33//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:bd33-part-two@saloni-airways
+DTSTAMP:20261211T000000Z
+DTSTART:20261213T050000Z
+DTEND:20261213T053000Z
+SUMMARY:Flight BD 33 has landed · open part two
+DESCRIPTION:Your birthday surprise\, part two\, is unlocked: https://saloni-oswal.github.io/flight-bd33/
+URL:https://saloni-oswal.github.io/flight-bd33/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Flight BD 33 has landed · open part two
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

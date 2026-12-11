@@ -141,3 +141,23 @@ button{font:inherit}
  #music{right:12px;bottom:12px;padding:8px 12px;font-size:10px;letter-spacing:.14em}
 }
 @media (prefers-reduced-motion:reduce){.flame{animation:none}.tile img{transition:none}html{scroll-behavior:auto}}
+
+/* flight tracker + calendar (sealed section) */
+.track{max-width:620px;margin:30px auto 0;padding:22px 24px 20px;background:#fff;border:1px solid var(--line)}
+.tk-ends{display:flex;justify-content:space-between;text-align:left;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#5A6372}
+.tk-ends span:last-child{text-align:right}
+.tk-ends b{display:block;font:400 34px/1 'Cormorant Garamond',serif;letter-spacing:0;color:var(--navy);margin-bottom:4px}
+.tk-map{display:block;width:100%;height:auto;margin:-14px 0 0;overflow:visible}
+#tk-plane{transition:transform 1.2s ease}
+.tk-where{margin:4px 0 0;font:italic 400 26px/1.2 'Cormorant Garamond',serif;color:var(--navy)}
+.tk-eta{margin:6px 0 0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#7A5C2E;min-height:1.2em}
+.cal{margin-top:22px;font-size:14px;color:#5A6372}
+.cal p{margin:0 0 8px}
+.cal div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px}
+.cal a.linkbtn{font-size:14px}
+@media (max-width:760px){
+ .track{margin-top:22px;padding:16px 14px 14px}
+ .tk-ends{font-size:10px;letter-spacing:.08em}.tk-ends b{font-size:28px}
+ .tk-map{margin-top:-6px}
+ .tk-where{font-size:22px}.tk-eta{font-size:11px}
+}
