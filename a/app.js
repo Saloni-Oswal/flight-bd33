@@ -138,8 +138,8 @@ function unscramble(){
 }
 function setLanded(){
   var s = $('#arrstatus'); if (s) s.textContent = 'Landed';
-  $('#seal-k').textContent = preview ? 'Connecting flight · Preview for Saloni' : 'Connecting flight · Now boarding';
-  $('#seal-h').textContent = 'You have landed in thirty-three';
+  $('#seal-k').innerHTML = 'Connecting flight<span class="sep"> · </span><br class="mbr">' + (preview ? 'Preview for Saloni' : 'Now boarding');
+  $('#seal-h').innerHTML = 'You have landed in <span class="nw">thirty-three</span>';
   $('#seal-p').textContent = 'It is now your birthday in New York too. The second half of your gift is waiting.';
   var b = $('#seal-b'); b.disabled = false; b.textContent = 'Open part two'; b.classList.remove('ghost');
   b.onclick = openArrival;
@@ -209,7 +209,8 @@ document.addEventListener('visibilitychange', function(){
 function setMusicBtn(){
   var b = $('#music'); if (!b) return;
   b.classList.add('on');
-  b.innerHTML = songOn ? '&#10074;&#10074;&nbsp; Stop the song' : '&#9835;&nbsp; Play the birthday song';
+  b.innerHTML = songOn ? '<span class="mi">&#10074;&#10074;</span><span class="ml">Stop the song</span>' : '<span class="mi">&#9835;</span><span class="ml">Play the birthday song</span>';
+  b.setAttribute('aria-label', songOn ? 'Stop the birthday song' : 'Play the birthday song');
 }
 document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#music')) { songOn ? stopSong() : playSong(); } });
 

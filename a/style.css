@@ -161,3 +161,22 @@ button{font:inherit}
  .tk-map{margin-top:-6px}
  .tk-where{font-size:22px}.tk-eta{font-size:11px}
 }
+
+/* round 3: line breaks, part-two band, compact song button */
+.nw{white-space:nowrap}
+.mbr{display:none}
+#music .mi{font-size:12px;letter-spacing:0}
+#arrival .arrband{width:100%}
+@media (max-width:760px){
+ .sep{display:none}.mbr{display:inline}
+ #arrival .arrband>div{padding:12px 18px !important;font-size:10.5px !important;letter-spacing:.18em !important;gap:4px 12px !important}
+ #arrival section h1.big{font-size:44px !important;margin-top:16px !important}
+ #arrival [style*="padding: 80px 0 56px"]{padding:36px 0 18px !important}
+ #arrival [style*="padding: 8px 0 88px"]{padding-top:4px !important}
+ #arrival .h2{font-size:32px !important;margin-bottom:14px !important}
+ #sealed h2{font-size:34px !important;line-height:1.15}
+ #sealed .kicker,#seal-k{line-height:1.9}
+ #music{width:46px;height:46px;padding:0;justify-content:center;border-radius:50%;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+ #music .ml{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ #music .mi{font-size:15px}
+}
