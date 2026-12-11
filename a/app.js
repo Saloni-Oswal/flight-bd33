@@ -145,7 +145,12 @@ function setLanded(){
   b.onclick = openArrival;
 }
 /* ---------- Happy Birthday, played on a soft music box (synthesised in the browser) ---------- */
-var actx = null, songNodes = [], songOn = false, songTimer = null;
+var actx = null, songNodes = [], songOn = false, songTimer = null, master = null;
+function songVolume(v, secs){            // smooth fade, never an abrupt cut
+  if (!master) return; var t = actx.currentTime;
+  master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(v, t + (secs || .8));
+}
 var N = {F2:87.31,G2:98,C3:130.81,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
 var MEL = [['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
   ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
@@ -154,7 +159,7 @@ function bell(f, t, d, vol){
   var o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
   o.type = 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2;
   var g2 = actx.createGain(); g2.gain.value = .25;
-  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015);
   g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(.5, d * 1.6));
   o.start(t); o2.start(t); o.stop(t + d * 1.7 + .1); o2.stop(t + d * 1.7 + .1);
@@ -172,10 +177,16 @@ function schedulePass(t0){
 }
 function playSong(){
   try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createGain(); master.connect(actx.destination);
+      // iPhone can pause the audio when the microphone switches on; pick it back up
+      actx.onstatechange = function(){ if (songOn && !document.hidden && actx.state !== 'running' && actx.state !== 'closed') actx.resume(); };
+    }
+    if (actx.state !== 'running') actx.resume();
   } catch (e) { return; }
   stopSong();
+  master.gain.cancelScheduledValues(actx.currentTime); master.gain.setValueAtTime(1, actx.currentTime);
   songOn = true; setMusicBtn();
   (function loop(start){
     var end = schedulePass(start);
@@ -254,25 +265,26 @@ function initCandles(){
   $('#micblow').addEventListener('click', function(){
     var btn = this, hint = $('#michint');
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { hint.textContent = 'Your browser won’t share the microphone here. Tap the button below instead.'; return; }
-    navigator.mediaDevices.getUserMedia({audio: true}).then(function(stream){
+    navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: false, autoGainControl: false}}).then(function(stream){
       var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
       var src = ac.createMediaStreamSource(stream), an = ac.createAnalyser();
       an.fftSize = 1024; src.connect(an);
       var buf = new Float32Array(an.fftSize), streak = 0, raf;
-      btn.disabled = true; hint.textContent = 'Listening… take a deep breath and blow hard at your phone!'; stopSong();
+      btn.disabled = true; hint.textContent = 'Listening… take a deep breath and blow hard at your phone!';
+      if (songOn) { if (actx.state !== 'running') actx.resume(); songVolume(.3, 1.2); }
       (function loop(){
         an.getFloatTimeDomainData(buf);
         var s = 0; for (var i = 0; i < buf.length; i++) s += buf[i] * buf[i];
         var rms = Math.sqrt(s / buf.length);
         streak = rms > 0.07 ? streak + 1 : 0;
-        if (streak > 2 && streak % 3 === 0) blowSome(rms > 0.25 ? 3 : 1);
+        if (streak > 3 && streak % 3 === 0) blowSome(rms > 0.25 ? 3 : 1);
         if (left) raf = requestAnimationFrame(loop);
       })();
       micStop = function(){ cancelAnimationFrame(raf); stream.getTracks().forEach(function(t){ t.stop(); }); ac.close(); };
     }).catch(function(err){ hint.textContent = (err && err.name === 'NotAllowedError') ? 'The microphone is switched off for this page. Tap the button below instead, or allow the microphone in your browser settings and reload.' : 'No microphone? No problem. Tap the button below.'; });
   });
   function finish(){
-    done = true; if (micStop) micStop(); if (!songOn) setTimeout(playSong, 900); $('#micblow').disabled = true; $('#micblow').style.display = 'none'; $('#tapblow').style.display = 'none';
+    done = true; if (micStop) micStop(); if (songOn) songVolume(1, 1.5); else setTimeout(playSong, 900); $('#micblow').disabled = true; $('#micblow').style.display = 'none'; $('#tapblow').style.display = 'none';
     $('#michint').textContent = 'Close your eyes. Make a wish.';
     confetti();
     setTimeout(function(){ var w = $('#wish'); w.classList.add('show'); }, 1200);
