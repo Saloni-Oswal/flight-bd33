@@ -65,7 +65,7 @@ function render(i, at){
     } else {
       media = '<img src="p/' + it.f + '.jpg" alt="' + esc(it.c || m.title) + '" loading="' + (k < 2 ? 'eager' : 'lazy') + '">';
     }
-    return '<figure>' + media + '<figcaption>' + (it.c ? '<span class="c">' + esc(it.c) + '</span>' : '') +
+    return '<figure>' + media + '<figcaption>' + (it.d ? '<span class="dt">' + esc(it.d) + '</span>' : '') + (it.c ? '<span class="c">' + esc(it.c) + '</span>' : '') +
       (n > 1 ? '<span class="n">' + (k + 1) + ' / ' + n + '</span>' : '') + '</figcaption></figure>';
   }).join('');
   var pos = order.indexOf(i);

@@ -221,3 +221,5 @@ h2[style*="font-size: 44px"],.h2,#seal-h{font-size:38px !important}
  .finale .h2{margin-top:26px}
  .fin-line{font-size:19px}
 }
+.vlist figcaption{flex-wrap:wrap}
+.vlist figcaption .dt{flex-basis:100%;order:-1;margin-bottom:-6px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#C9A66B}
